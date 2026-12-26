@@ -64,19 +64,7 @@
   background: #fff;
 }
 
-.model-viewer__toolbar button[aria-pressed="true"] {
-  background: #18181b;
-  color: #fff;
-}
-
 .model-viewer__toolbar :focus-visible {
   outline: 2px solid #18181b;
   outline-offset: 2px;
-}
-
-.model-viewer__toolbar span {
-  display: inline-flex;
-  align-items: center;
-  background: none;
-  font-variant-numeric: tabular-nums;
 }

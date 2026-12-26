@@ -21,7 +21,7 @@ import { handleUploadPresigned, type HandleUploadPresignedBody } from "@vercel/b
 
 type PortfolioItem =
   | { type: "image"; url: string; thumb: string; width: number; height: number; caption: string }
-  | { type: "model"; url: string; thumb: string; triangles: number; view: number[]; caption: string }
+  | { type: "model"; url: string; thumb: string; view: number[]; caption: string }
   | { type: "youtube"; videoId: string; caption: string };
 
 interface Project {
@@ -127,15 +127,12 @@ function parseItem(raw: unknown): PortfolioItem | null {
     i.type === "model" &&
     isHttpsUrl(i.url) &&
     isHttpsUrl(i.thumb) &&
-    typeof i.triangles === "number" &&
-    Number.isInteger(i.triangles) &&
-    i.triangles >= 0 &&
     // Where the camera starts: position x/y/z, then the point it looks at.
     Array.isArray(i.view) &&
     i.view.length === 6 &&
     i.view.every((n) => typeof n === "number" && Math.abs(n) <= 100)
   ) {
-    return { type: "model", url: i.url, thumb: i.thumb, triangles: i.triangles, view: i.view, caption };
+    return { type: "model", url: i.url, thumb: i.thumb, view: i.view, caption };
   }
   return null;
 }

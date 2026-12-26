@@ -3,7 +3,6 @@ import { byId } from "./ui";
 
 export interface Pose {
   view: ModelView;
-  triangles: number;
   picture: Blob;
 }
 
@@ -47,7 +46,7 @@ export async function pickPose(source: File | string, label: string, view?: Mode
       dialog.onclose = () => finish(null);
       useBtn.onclick = () => {
         useBtn.disabled = true;
-        open.capture().then((picture) => finish({ view: open.view(), triangles: open.triangles, picture }), reject);
+        open.capture().then((picture) => finish({ view: open.view(), picture }), reject);
       };
     });
   } finally {

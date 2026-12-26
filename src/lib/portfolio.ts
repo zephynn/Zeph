@@ -3,7 +3,7 @@ export type ModelView = [number, number, number, number, number, number];
 
 export type PortfolioItem =
   | { type: "image"; url: string; thumb: string; width: number; height: number; caption: string }
-  | { type: "model"; url: string; thumb: string; triangles: number; view: ModelView; caption: string }
+  | { type: "model"; url: string; thumb: string; view: ModelView; caption: string }
   | { type: "youtube"; videoId: string; caption: string };
 
 /** One group on the portfolio, e.g. "Weapon Models" or a game. */

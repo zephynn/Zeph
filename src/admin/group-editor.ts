@@ -171,7 +171,7 @@ export function createGroupEditor(events: { onSaved: (slug: string) => Promise<v
     setStatus(`Uploading ${position}…`);
     const url = await uploadModel(file, authHeaders(), (percent) => setStatus(`Uploading ${position}… ${percent}%`));
     const thumb = await uploadThumb(pose.picture, authHeaders());
-    setItems([...items, { type: "model", url, thumb, triangles: pose.triangles, view: pose.view, caption: "" }]);
+    setItems([...items, { type: "model", url, thumb, view: pose.view, caption: "" }]);
   }
 
   async function changeAngle(item: Extract<PortfolioItem, { type: "model" }>) {

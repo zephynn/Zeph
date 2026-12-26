@@ -6,7 +6,6 @@ import {
   Group,
   Material,
   Mesh,
-  MeshBasicMaterial,
   NeutralToneMapping,
   PerspectiveCamera,
   PMREMGenerator,
@@ -39,7 +38,6 @@ const DEFAULT_VIEW: ModelView = [1.62, 0.85, 2.15, 0, 0, 0];
 
 export interface ModelViewer {
   element: HTMLElement;
-  triangles: number;
   view(): ModelView;
   /** A 4:3 picture from the current angle. */
   capture(): Promise<Blob>;
@@ -84,16 +82,6 @@ async function fetchModel(url: string, onProgress?: (percent: number) => void): 
 }
 
 const isMesh = (o: Object3D): o is Mesh => (o as Mesh).isMesh === true;
-
-function countTriangles(root: Object3D): number {
-  let count = 0;
-  root.traverse((o) => {
-    if (!isMesh(o)) return;
-    const { index, attributes } = o.geometry;
-    count += Math.floor((index ? index.count : (attributes.position?.count ?? 0)) / 3);
-  });
-  return count;
-}
 
 function disposeModel(root: Object3D) {
   root.traverse((o) => {
@@ -166,8 +154,11 @@ export async function createModelViewer(
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.minDistance = 0.2;
-  controls.maxDistance = 10;
+  // Visitors get a look at the model, not an inspection of it: no getting right
+  // up to the surface, and no panning (which would be a way around that).
+  controls.minDistance = 1.8;
+  controls.maxDistance = 5;
+  controls.enablePan = false;
 
   let needsRender = true;
   controls.addEventListener("change", () => (needsRender = true));
@@ -204,20 +195,6 @@ export async function createModelViewer(
     needsRender = true;
   });
 
-  // --- Wireframe ---
-
-  const wireMaterial = new MeshBasicMaterial({ color: 0x18181b, wireframe: true, transparent: true, opacity: 0.45 });
-  const originals = new Map<Mesh, Material | Material[]>();
-  model.traverse((o) => {
-    if (isMesh(o)) originals.set(o, o.material);
-  });
-  let wireframe = false;
-  function setWireframe(on: boolean) {
-    wireframe = on;
-    for (const [mesh, material] of originals) mesh.material = on ? wireMaterial : material;
-    needsRender = true;
-  }
-
   // --- Animations ---
 
   const mixer = new AnimationMixer(model);
@@ -234,7 +211,6 @@ export async function createModelViewer(
   element.className = "model-viewer";
   const toolbar = document.createElement("div");
   toolbar.className = "model-viewer__toolbar";
-  const triangles = countTriangles(model);
 
   if (gltf.animations.length > 0) {
     playing = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -256,14 +232,7 @@ export async function createModelViewer(
       toolbar.append(select);
     }
   }
-  const wireButton = controlButton("Wireframe", () => {
-    setWireframe(!wireframe);
-    wireButton.setAttribute("aria-pressed", String(wireframe));
-  });
-  wireButton.setAttribute("aria-pressed", "false");
-  const count = document.createElement("span");
-  count.textContent = `${triangles.toLocaleString()} triangle${triangles === 1 ? "" : "s"}`;
-  toolbar.append(wireButton, controlButton("Reset view", () => setView(startView)), count);
+  toolbar.append(controlButton("Reset view", () => setView(startView)));
   element.append(canvas, toolbar);
 
   // --- Drawing: only when something moved, so an open model doesn't drain a phone ---
@@ -292,18 +261,14 @@ export async function createModelViewer(
 
   return {
     element,
-    triangles,
     view: () => [...camera.position.toArray(), ...controls.target.toArray()].map((n) => Number(n.toFixed(4))) as ModelView,
     async capture() {
-      const wasWireframe = wireframe;
-      setWireframe(false);
       renderer.setPixelRatio(1);
       setSize(1440, 1080);
       renderer.render(scene, camera);
       const picture = new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
       renderer.setPixelRatio(pixelRatio);
       setSize(Math.max(1, element.clientWidth), Math.max(1, element.clientHeight));
-      setWireframe(wasWireframe);
       const blob = await picture;
       if (!blob) throw new Error("couldn't be turned into a thumbnail");
       return blob;
@@ -312,9 +277,7 @@ export async function createModelViewer(
       cancelAnimationFrame(frame);
       observer.disconnect();
       controls.dispose();
-      setWireframe(false);
       disposeModel(model);
-      wireMaterial.dispose();
       environment.dispose();
       (scene.background as Texture).dispose();
       renderer.dispose();

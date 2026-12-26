@@ -60,6 +60,13 @@ async function checkAdmin(req: VercelRequest): Promise<{ status: number; error: 
   return null;
 }
 
+/** The first models were saved with a triangle count, which shouldn't be public. */
+function withoutTriangles(item: unknown): unknown {
+  if (typeof item !== "object" || item === null) return item;
+  const { triangles: _, ...rest } = item as Record<string, unknown>;
+  return rest;
+}
+
 function parseProject(raw: unknown): Project | null {
   try {
     const p = (typeof raw === "string" ? JSON.parse(raw) : raw) as Partial<Project> | null;
@@ -72,7 +79,7 @@ function parseProject(raw: unknown): Project | null {
       image: p.image ?? "",
       url: p.url === "#" ? "" : (p.url ?? ""),
       // Projects saved before groups existed have neither of these.
-      items: Array.isArray(p.items) ? p.items : [],
+      items: Array.isArray(p.items) ? p.items.map(withoutTriangles) : [],
       draft: p.draft === true,
     };
   } catch {
