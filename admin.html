@@ -44,43 +44,67 @@
 
           <section class="admin-portfolio">
             <h2 class="reviews-heading">Portfolio</h2>
+
+            <label class="review-form__field admin-commissions">
+              <span>Commission status (the badge on your portfolio)</span>
+              <select id="commissions-select">
+                <option value="" disabled>Not shown yet</option>
+                <option value="open">Open</option>
+                <option value="closed">Closed</option>
+              </select>
+            </label>
+
             <div id="portfolio-admin-list" class="portfolio-admin-list"></div>
+            <p class="review-form__status" id="portfolio-list-status" role="status"></p>
 
             <form id="portfolio-form" class="review-form">
-              <p class="review-form__status" id="portfolio-form-mode">Add a new project</p>
-
-              <label class="review-form__field">
-                <span>Slug (URL-safe, lowercase, can't be changed after saving)</span>
-                <input type="text" name="slug" pattern="[a-z0-9-]+" required />
-              </label>
+              <p class="review-form__status" id="portfolio-form-mode">Add a new group</p>
 
               <label class="review-form__field">
                 <span>Title</span>
-                <input type="text" name="title" maxlength="80" required />
+                <input type="text" name="title" maxlength="80" placeholder="Weapon Models" required />
               </label>
 
               <label class="review-form__field">
-                <span>Short description (shown on the grid card)</span>
+                <span>Web address (lowercase, can't be changed after saving)</span>
+                <input type="text" name="slug" pattern="[a-z0-9\-]+" maxlength="80" placeholder="weapon-models" required />
+              </label>
+
+              <label class="review-form__field">
+                <span>Short description (shown on the card)</span>
                 <input type="text" name="description" maxlength="200" />
               </label>
 
               <label class="review-form__field">
-                <span>Full detail (shown on the project page — blank line = new paragraph)</span>
-                <textarea name="detail" rows="5" maxlength="4000"></textarea>
+                <span>Full description (shown on the group's page; blank line = new paragraph)</span>
+                <textarea name="detail" rows="4" maxlength="4000"></textarea>
               </label>
 
               <label class="review-form__field">
-                <span>Image URL (optional — leave blank for a placeholder)</span>
-                <input type="text" name="image" />
+                <span>External link (optional, e.g. the Roblox game)</span>
+                <input type="text" name="url" maxlength="500" />
               </label>
 
-              <label class="review-form__field">
-                <span>External link (optional — e.g. the actual Roblox game)</span>
-                <input type="text" name="url" />
-              </label>
+              <fieldset class="item-editor">
+                <legend>Images and videos</legend>
+                <ol class="item-list" id="item-list"></ol>
+                <label class="item-drop" id="item-drop">
+                  <input type="file" id="item-files" accept="image/*" multiple />
+                  <span><strong>Choose images</strong> or drop them here</span>
+                </label>
+                <div class="item-youtube">
+                  <label class="review-form__field">
+                    <span>YouTube link</span>
+                    <input type="text" id="item-youtube" autocomplete="off" />
+                  </label>
+                  <button type="button" class="review-form__submit" id="item-youtube-add">Add video</button>
+                </div>
+              </fieldset>
+
+              <label class="media-check"><input type="checkbox" name="draft" /> Draft (hidden from visitors)</label>
 
               <div class="admin-review__actions">
-                <button type="submit" class="review-form__submit" id="portfolio-form-submit">Save project</button>
+                <button type="submit" class="review-form__submit" id="portfolio-form-submit">Save group</button>
                 <button type="button" class="admin-review__reject" id="portfolio-form-cancel" hidden>Cancel edit</button>
               </div>
               <p class="review-form__status" id="portfolio-form-status" role="status"></p>

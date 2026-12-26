@@ -16,7 +16,8 @@ function formatDate(timestamp: number): string {
   return new Date(timestamp).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
-void Promise.all([fetchReviews(), fetchPortfolio()]).then(([reviews, projects]) => {
+void Promise.all([fetchReviews(), fetchPortfolio()]).then(([reviews, portfolio]) => {
+  const projects = portfolio?.projects ?? [];
   feedEl.replaceChildren();
 
   if (reviews.length === 0) {

@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { Redis } from "@upstash/redis";
 
 /**
  * Password-gated proxy for the /admin Media picker. Two modes, one function
@@ -373,6 +374,47 @@ async function detailItunes(id: string): Promise<MediaDetails> {
   };
 }
 
+const MAX_PASSWORD_ATTEMPTS = 10;
+const LOCKOUT_SECONDS = 15 * 60;
+
+/**
+ * Null when the request carries the admin password, otherwise the error to
+ * send. Every attempt is counted per IP *before* the password is compared (so
+ * a parallel burst can't slip past the limit) and a correct one clears the
+ * count. All admin endpoints share the same counter. Copied into each of them
+ * on purpose — see "self-contained" in the README; keep the copies in sync.
+ */
+async function checkAdmin(req: VercelRequest): Promise<{ status: number; error: string } | null> {
+  const adminPassword = process.env.REVIEWS_ADMIN_PASSWORD;
+  if (!adminPassword) return { status: 500, error: "Admin password is not configured" };
+
+  const header = req.headers.authorization;
+  const provided = header?.startsWith("Bearer ") ? header.slice(7) : "";
+  if (!provided) return { status: 401, error: "Incorrect password" };
+
+  const { KV_REST_API_URL: url, KV_REST_API_TOKEN: token } = process.env;
+  const redis = url && token ? new Redis({ url, token }) : null;
+  const ip = (req.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() || "unknown";
+  const key = `admin-attempts:${ip}`;
+
+  let attempts = 0;
+  try {
+    if (redis) {
+      attempts = await redis.incr(key);
+      await redis.expire(key, LOCKOUT_SECONDS);
+    }
+  } catch {
+    // Redis being down shouldn't lock the owner out; the password still applies.
+  }
+  if (attempts > MAX_PASSWORD_ATTEMPTS) {
+    return { status: 429, error: "Too many wrong passwords. Wait 15 minutes and try again." };
+  }
+  if (provided !== adminPassword) return { status: 401, error: "Incorrect password" };
+
+  await redis?.del(key).catch(() => 0);
+  return null;
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "GET") {
     res.status(405).json({ error: "Method not allowed" });
@@ -380,15 +422,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   // Gated so strangers can't burn through the site's API quotas.
-  const adminPassword = process.env.REVIEWS_ADMIN_PASSWORD;
-  if (!adminPassword) {
-    res.status(500).json({ error: "Admin password is not configured" });
-    return;
-  }
-  const authHeader = req.headers.authorization;
-  const providedPassword = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : undefined;
-  if (providedPassword !== adminPassword) {
-    res.status(401).json({ error: "Incorrect password" });
+  const denied = await checkAdmin(req);
+  if (denied) {
+    res.status(denied.status).json({ error: denied.error });
     return;
   }
 

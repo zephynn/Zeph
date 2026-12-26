@@ -15,11 +15,15 @@ per-project detail pages, a moderated client review system, and a Media shelf of
 - `api/views.ts` — increments a view counter, backed by Redis
 - `api/reviews/*` — review submission (public, rate-limited + honeypot),
   public listing (approved only), and password-gated admin endpoints
-- `api/portfolio/*` — public project listing, password-gated create/edit/delete
+- `api/portfolio/*` — public group listing, plus one password-gated endpoint for
+  everything else (save, delete, reorder, commission status, image upload)
+- `api/contact.ts` — contact form → a private Discord channel via a webhook
+- Vercel Blob (public store) for uploaded portfolio images
 - `api/media/*` — password-gated search/details proxy (TMDB, AniList, IGDB,
   iTunes) and the Media store (public read, password-gated save/delete)
 - Upstash Redis (via Vercel's Marketplace integration) for the view counter,
-  reviews (a hash: review id → JSON), portfolio projects (a hash: slug → JSON),
+  reviews (a hash: review id → JSON), portfolio groups (a hash: slug → JSON;
+  order and commission status in `portfolio-settings`),
   and Media items (a hash `media`: `<type>-<sourceId>` → JSON)
 
 Each `api/*.ts` function is deliberately self-contained (no shared local
@@ -30,6 +34,10 @@ failed to resolve those relative imports at runtime (`ERR_MODULE_NOT_FOUND`),
 taking down every function that imported from it — so the duplication here
 is intentional, not an oversight.
 
+**Vercel's Hobby plan allows 12 functions per deployment and there are exactly
+12.** Adding another `api/*.ts` file means merging something first (as
+`api/portfolio/admin.ts` does), or the deployment fails.
+
 ## Project structure
 
 ```
@@ -39,10 +47,11 @@ api/reviews/submit.ts            Public: submit a review (honeypot + per-IP rate
 api/reviews/list.ts               Public: list approved reviews, optional ?projectId=
 api/reviews/admin-data.ts          Password-gated: every review + read-only view count
 api/reviews/moderate.ts              Password-gated: approve or reject a review
-api/portfolio/list.ts                 Public: list projects (falls back to 3 placeholders
-                                       until you save a real one via /admin)
-api/portfolio/save.ts                  Password-gated: create or update a project (by slug)
-api/portfolio/delete.ts                 Password-gated: delete a project
+api/portfolio/list.ts                 Public: published groups + commission status
+                                       (with the admin password: drafts too)
+api/portfolio/admin.ts                 Password-gated: save, delete, reorder, commission
+                                       status, image upload
+api/contact.ts                          Public: contact form (honeypot + per-IP cooldown)
 api/media/search.ts                      Password-gated: search TMDB / AniList / IGDB / iTunes, or
                                           fetch one result's full details (?id=)
 api/media/items.ts                        GET public list (or one item, ?id=); POST (password)
@@ -53,7 +62,10 @@ src/lib/discord.ts               Lanyard WebSocket client
 src/lib/youtube.ts                 Client-side polling wrapper around /api/youtube
 src/lib/views.ts                     Client-side fetch wrapper around /api/views
 src/lib/reviews.ts                    Client-side fetch/submit wrappers around /api/reviews/*
-src/lib/portfolio.ts                   Client-side fetch wrapper around /api/portfolio/list
+src/lib/portfolio.ts                   Portfolio types, fetch wrapper, YouTube link parsing
+src/lib/portfolio-admin.ts              The Portfolio section of /admin
+src/lib/image-upload.ts                 Shrinks images in the browser, then uploads them
+src/lib/lightbox.ts                     Full-screen image/video viewer
 src/lib/media.ts                        Media types, fetch wrappers, cover/stars/tilt helpers
 src/lib/media-panel.ts                  The home page's Media panel (rows, flip card, song preview, #media hash)
 src/lib/color.ts                         Avatar luminance sampling (light/dark text auto-switch)
@@ -61,8 +73,8 @@ src/lib/time.ts                            Local-time pill math
 src/lib/animate.ts                           Count-up number animation
 
 src/main.ts        + index.html        Main link-in-bio page
-src/portfolio.ts   + portfolio.html     Portfolio grid, cards link to /project/<slug>
-src/project.ts     + project.html       Project detail + its reviews + submit form
+src/portfolio.ts   + portfolio.html     Portfolio grid + contact form (#contact)
+src/project.ts     + project.html       One group: gallery, viewer, reviews
 src/reviews.ts     + reviews.html       Global feed of all approved reviews
 src/admin.ts       + admin.html         Password-gated: moderate reviews, manage portfolio
                                         projects, stats + CSV export. Not linked anywhere in
@@ -114,12 +126,15 @@ Lanyard's presence data is fetched directly from the browser
 3. Add the Upstash integration from Vercel's Marketplace (Storage tab) —
    pick **Redis**, not QStash/Vector/Kafka if those show up too.
 4. Set the env vars from `.env.example` in the Vercel project.
-5. Deploy, then go fill in your real portfolio projects at `/admin`.
+5. Create a **Blob** store (Storage tab) with **public** access and connect it to
+   the project — portfolio images are stored there.
+6. Create a Discord webhook and save its URL as `DISCORD_WEBHOOK_URL`.
+7. Deploy, then add your portfolio groups at `/admin`.
 
 ## Reviews: abuse resistance and moderation
 
-`api/reviews/submit.ts` is the only public write endpoint on the site, so it
-has some abuse resistance built in — a honeypot field (`website`, invisible
+`api/reviews/submit.ts` and `api/contact.ts` are the public write endpoints on
+the site, so both have some abuse resistance built in — a honeypot field (`website`, invisible
 to real visitors, bots tend to fill in every field) and a 60-second per-IP
 cooldown in Redis. Neither is bulletproof, but both cut down on trivial spam
 without requiring visitor accounts.
@@ -127,9 +142,12 @@ without requiring visitor accounts.
 Reviews land as `status: "pending"` and are invisible on the public site
 (`api/reviews/list.ts` only ever returns `"approved"` ones) until you approve
 them at `/admin`, gated by `REVIEWS_ADMIN_PASSWORD`. That's a shared-secret
-gate suitable for a single-admin personal site — there's no lockout or
-rate-limit on wrong password attempts, so pick a real password, not something
-guessable.
+gate suitable for a single-admin personal site. Ten wrong attempts lock that IP
+out for 15 minutes, but still pick a real password.
+
+A group's page only shows reviews once it has an approved one. To get the
+first, use "Copy review link" in `/admin` (`/project/<slug>?review`), which opens
+the form.
 
 ## The admin page (`/admin`)
 
@@ -140,10 +158,12 @@ Behind the same password gate as reviews:
   site views (a read-only Redis peek — it never calls the same `incr()` the
   public view counter uses, so loading admin doesn't inflate your own count),
   and a playful "vibe check" line that reacts to your average rating.
-- **Portfolio management**: add, edit, or delete projects — this is now the
-  only way to manage portfolio content; `src/config.ts` no longer holds it.
-  A project's `slug` is locked once saved (it's the review-tagging key and
-  the URL segment), so only new projects get to pick one.
+- **Portfolio management**: groups (e.g. "Weapon Models"), each holding uploaded
+  images and YouTube videos with captions, a cover, an order and a draft switch,
+  plus the Open/Closed commission badge. Images are shrunk to 2000px in the
+  browser before upload, and deleted from storage when removed from a group.
+  A group's `slug` is locked once saved (it's the review-tagging key and
+  the URL segment), so only new groups get to pick one.
 - **CSV export**: downloads every review (any status) as a `.csv`, client-side,
   no extra request.
 - **A couple of just-for-fun touches**: a confetti burst when you approve a

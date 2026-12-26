@@ -36,7 +36,7 @@
         <div class="blob blob--c"></div>
       </div>
 
-      <main class="content">
+      <main class="content content--wide">
         <header class="page-header">
           <a class="back-link" href="/">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -44,10 +44,46 @@
             </svg>
             Back
           </a>
-          <h1 class="page-title">Portfolio</h1>
+          <div class="page-title-row">
+            <h1 class="page-title">Portfolio</h1>
+            <span class="pill commission-badge" id="commission-badge" hidden>
+              <span class="commission-badge__dot" aria-hidden="true"></span>
+              <span></span>
+            </span>
+          </div>
         </header>
 
         <div class="portfolio-grid" id="portfolio-grid"></div>
+
+        <section class="contact" id="contact" aria-labelledby="contact-heading">
+          <div>
+            <h2 class="contact__heading" id="contact-heading">Contact me</h2>
+            <p class="contact__text" id="contact-intro">Tell me what you need, roughly when you need it, and your budget.</p>
+            <p class="contact__text">Or message me directly:</p>
+            <a class="project-detail__link" id="discord-link" target="_blank" rel="noopener noreferrer">Message me on Discord</a>
+          </div>
+
+          <form class="review-form" id="contact-form">
+            <label class="review-form__field">
+              <span>Name</span>
+              <input type="text" name="name" maxlength="60" autocomplete="name" required />
+            </label>
+            <label class="review-form__field">
+              <span>Your Discord username or email, so I can reply</span>
+              <input type="text" name="contact" maxlength="100" required />
+            </label>
+            <label class="review-form__field">
+              <span>Message</span>
+              <textarea name="message" maxlength="1500" rows="5" required></textarea>
+            </label>
+            <label class="review-form__honeypot" aria-hidden="true">
+              Website
+              <input type="text" name="website" tabindex="-1" autocomplete="off" />
+            </label>
+            <button type="submit" class="review-form__submit">Send message</button>
+            <p class="review-form__status" id="contact-status" role="status"></p>
+          </form>
+        </section>
 
         <div class="bottom-row">
           <footer class="footer">
