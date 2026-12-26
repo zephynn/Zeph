@@ -31,7 +31,7 @@ function buildGalleryItem(items: PortfolioItem[], index: number, groupTitle: str
   const button = document.createElement("button");
   button.type = "button";
   button.className = "gallery__item";
-  const kind = item.type === "image" ? "image" : "video";
+  const kind = { image: "image", youtube: "video", model: "3D model" }[item.type];
   button.setAttribute("aria-label", `Open ${kind} ${index + 1}${item.caption ? `: ${item.caption}` : ""}`);
 
   const thumb = document.createElement("span");
@@ -47,6 +47,7 @@ function buildGalleryItem(items: PortfolioItem[], index: number, groupTitle: str
       `<span class="gallery__play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5L18.5 12L8 18.5V5.5Z" fill="currentColor" /></svg></span>`,
     );
   }
+  if (item.type === "model") thumb.appendChild(text("span", "gallery__badge", "3D"));
   button.appendChild(thumb);
   if (item.caption) button.appendChild(text("span", "gallery__caption", item.caption));
   button.addEventListener("click", () => openLightbox(items, index, groupTitle));

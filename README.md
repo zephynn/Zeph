@@ -18,7 +18,9 @@ per-project detail pages, a moderated client review system, and a Media shelf of
 - `api/portfolio/*` — public group listing, plus one password-gated endpoint for
   everything else (save, delete, reorder, commission status, image upload)
 - `api/contact.ts` — contact form → a private Discord channel via a webhook
-- Vercel Blob (public store) for uploaded portfolio images
+- Vercel Blob (public store) for uploaded portfolio images and 3D models (`.glb`,
+  15 MB max, sent straight from the browser because functions cap bodies at 4.5 MB)
+- three.js for the 3D model viewer, only downloaded when someone opens a model
 - `api/media/*` — password-gated search/details proxy (TMDB, AniList, IGDB,
   iTunes) and the Media store (public read, password-gated save/delete)
 - Upstash Redis (via Vercel's Marketplace integration) for the view counter,
@@ -50,7 +52,7 @@ api/reviews/moderate.ts              Password-gated: approve or reject a review
 api/portfolio/list.ts                 Public: published groups + commission status
                                        (with the admin password: drafts too)
 api/portfolio/admin.ts                 Password-gated: save, delete, reorder, commission
-                                       status, image upload
+                                       status, image and model upload
 api/contact.ts                          Public: contact form (honeypot + per-IP cooldown)
 api/media/search.ts                      Password-gated: search TMDB / AniList / IGDB / iTunes, or
                                           fetch one result's full details (?id=)
@@ -63,9 +65,11 @@ src/lib/youtube.ts                 Client-side polling wrapper around /api/youtu
 src/lib/views.ts                     Client-side fetch wrapper around /api/views
 src/lib/reviews.ts                    Client-side fetch/submit wrappers around /api/reviews/*
 src/lib/portfolio.ts                   Portfolio types, fetch wrapper, YouTube link parsing
-src/lib/portfolio-admin.ts              The Portfolio section of /admin
-src/lib/image-upload.ts                 Shrinks images in the browser, then uploads them
-src/lib/lightbox.ts                     Full-screen image/video viewer
+src/lib/uploads.ts                      Shrinks images in the browser, uploads images and models
+src/lib/lightbox.ts                     Full-screen image/video/3D viewer
+src/lib/model-viewer.ts                 Interactive .glb viewer (always load with import())
+src/admin/*                             The tabs of /admin: portfolio, group-editor, pose-dialog
+                                        (model thumbnail angle), reviews, media
 src/lib/media.ts                        Media types, fetch wrappers, cover/stars/tilt helpers
 src/lib/media-panel.ts                  The home page's Media panel (rows, flip card, song preview, #media hash)
 src/lib/color.ts                         Avatar luminance sampling (light/dark text auto-switch)
@@ -79,7 +83,8 @@ src/reviews.ts     + reviews.html       Global feed of all approved reviews
 src/admin.ts       + admin.html         Password-gated: moderate reviews, manage portfolio
                                         projects, stats + CSV export. Not linked anywhere in
                                         the site nav — you just know the URL (/admin).
-src/style.css                          Shared glassmorphism styling for all 6 pages
+src/style.css                          Shared glassmorphism styling for the 5 public pages
+src/admin.css                          /admin's own plain styling (no glass)
 ```
 
 ## Setup

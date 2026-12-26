@@ -1,10 +1,12 @@
-// Shrinks images in the browser before upload: a full-size version for the
-// viewer and a small one for grids. Keeps pages fast, storage small, and every
-// request under Vercel's 4.5 MB body limit.
+// Uploads for /admin. Images are shrunk in the browser first: a full-size
+// version for the viewer and a small one for grids. Keeps pages fast, storage
+// small, and every request under Vercel's 4.5 MB body limit. 3D models are too
+// big for that limit, so they go straight from the browser to Blob storage.
 
 const FULL_MAX_PX = 2000;
 const THUMB_MAX_PX = 720;
 const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+export const MAX_MODEL_BYTES = 15 * 1024 * 1024; // keep in sync with api/portfolio/admin.ts
 
 export interface UploadedImage {
   url: string;
@@ -63,5 +65,32 @@ export async function uploadImage(file: File, headers: Record<string, string>): 
     return { url, thumb: await send(thumb.blob, headers), width: full.width, height: full.height };
   } finally {
     bitmap.close();
+  }
+}
+
+/** A small version of an already-drawn picture (a model's thumbnail). */
+export async function uploadThumb(blob: Blob, headers: Record<string, string>): Promise<string> {
+  const bitmap = await createImageBitmap(blob);
+  try {
+    return await send((await resize(bitmap, THUMB_MAX_PX, 0.85)).blob, headers);
+  } finally {
+    bitmap.close();
+  }
+}
+
+export async function uploadModel(file: File, headers: Record<string, string>, onProgress: (percent: number) => void): Promise<string> {
+  const { uploadPresigned } = await import("@vercel/blob/client");
+  try {
+    const { url } = await uploadPresigned(`portfolio/${crypto.randomUUID()}.glb`, file, {
+      access: "public",
+      contentType: "model/gltf-binary",
+      handleUploadUrl: "/api/portfolio/admin",
+      headers,
+      onUploadProgress: ({ percentage }) => onProgress(Math.round(percentage)),
+    });
+    return url;
+  } catch (error) {
+    console.error(error);
+    throw new Error("couldn't be uploaded. Check the Blob store in Vercel is public and connected");
   }
 }

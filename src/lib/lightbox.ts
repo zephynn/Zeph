@@ -1,6 +1,7 @@
+import type { ModelViewer } from "./model-viewer";
 import type { PortfolioItem } from "./portfolio";
 
-// Full-screen viewer for a group's images and videos. A native <dialog>, so
+// Full-screen viewer for a group's images, videos and 3D models. A native <dialog>, so
 // Escape, focus trapping and returning focus come from the browser.
 
 const SWIPE_PX = 50;
@@ -36,7 +37,49 @@ export function openLightbox(items: PortfolioItem[], startIndex: number, groupTi
   counter.className = "lightbox__counter";
   counter.setAttribute("aria-live", "polite");
 
+  let viewer: ModelViewer | null = null;
+  let shown = 0; // goes up with every item, so a model that finishes loading late can tell it's been left
+
+  function leave() {
+    shown++;
+    viewer?.dispose();
+    viewer = null;
+  }
+
+  async function showModel(item: Extract<PortfolioItem, { type: "model" }>) {
+    const turn = shown;
+    const preview = document.createElement("img");
+    preview.src = item.thumb;
+    preview.alt = "";
+    const status = document.createElement("p");
+    status.setAttribute("role", "status");
+    status.textContent = "Loading 3D model…";
+    const loading = document.createElement("div");
+    loading.className = "lightbox__loading";
+    loading.append(preview, status);
+    stage.replaceChildren(loading);
+    try {
+      const { createModelViewer } = await import("./model-viewer");
+      if (turn !== shown) return;
+      const loaded = await createModelViewer(item.url, {
+        label: item.caption || groupTitle,
+        view: item.view,
+        onProgress: (percent) => (status.textContent = `Loading 3D model… ${percent}%`),
+      });
+      if (turn !== shown) {
+        loaded.dispose();
+        return;
+      }
+      viewer = loaded;
+      stage.replaceChildren(loaded.element);
+    } catch (error) {
+      console.error("Could not show the 3D model", error);
+      status.textContent = "This 3D model couldn't be loaded on your device, so here's a picture of it.";
+    }
+  }
+
   function show() {
+    leave();
     const item = items[index];
     if (item.type === "image") {
       const img = document.createElement("img");
@@ -49,6 +92,8 @@ export function openLightbox(items: PortfolioItem[], startIndex: number, groupTi
       img.addEventListener("load", () => (img.style.backgroundImage = ""));
       img.src = item.url;
       stage.replaceChildren(img);
+    } else if (item.type === "model") {
+      void showModel(item);
     } else {
       const frame = document.createElement("iframe");
       frame.title = item.caption || `${groupTitle}, video ${index + 1}`;
@@ -89,6 +134,7 @@ export function openLightbox(items: PortfolioItem[], startIndex: number, groupTi
   stage.addEventListener(
     "touchstart",
     (event) => {
+      if (viewer) return; // dragging turns the model
       const touch = event.touches[0];
       touchStart = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null; // two fingers = pinch zoom
     },
@@ -103,6 +149,7 @@ export function openLightbox(items: PortfolioItem[], startIndex: number, groupTi
   });
 
   dialog.addEventListener("close", () => {
+    leave();
     document.documentElement.classList.remove("has-lightbox");
     dialog.remove(); // also stops any playing video
   });

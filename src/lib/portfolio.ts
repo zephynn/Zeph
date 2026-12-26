@@ -1,5 +1,9 @@
+/** Camera position x/y/z, then the point it looks at (see lib/model-viewer.ts). */
+export type ModelView = [number, number, number, number, number, number];
+
 export type PortfolioItem =
   | { type: "image"; url: string; thumb: string; width: number; height: number; caption: string }
+  | { type: "model"; url: string; thumb: string; triangles: number; view: ModelView; caption: string }
   | { type: "youtube"; videoId: string; caption: string };
 
 /** One group on the portfolio, e.g. "Weapon Models" or a game. */
@@ -32,7 +36,7 @@ export async function fetchPortfolio(headers?: Record<string, string>): Promise<
 }
 
 export function itemThumb(item: PortfolioItem): string {
-  return item.type === "image" ? item.thumb : `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`;
+  return item.type === "youtube" ? `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg` : item.thumb;
 }
 
 export function coverOf(project: Project): string {

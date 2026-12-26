@@ -187,8 +187,7 @@ body.is-booting .avatar {
   .project-detail,
   .reviews-section,
   .reviews-list--feed,
-  .baseplate-cta,
-  .admin-title--shake {
+  .baseplate-cta {
     animation: none;
   }
 
@@ -231,9 +230,7 @@ body.is-booting .avatar {
   .portfolio-card:active,
   .project-detail__link:active,
   .baseplate-cta:active,
-  .review-form__submit:active,
-  .admin-review__approve:active,
-  .admin-review__reject:active {
+  .review-form__submit:active {
     transform: none;
   }
 }
@@ -292,7 +289,6 @@ body.has-avatar-bg .blobs {
 .baseplate-cta,
 .review-card,
 .review-form,
-.admin-review,
 .media-round,
 .footer__pill,
 .activity {
@@ -314,7 +310,6 @@ body.has-avatar-bg .blobs {
 .baseplate-cta::before,
 .review-card::before,
 .review-form::before,
-.admin-review::before,
 .media-round::before,
 .footer__pill::before,
 .activity::before {
@@ -350,7 +345,6 @@ body.has-avatar-bg .blobs {
 .baseplate-cta::after,
 .review-card::after,
 .review-form::after,
-.admin-review::after,
 .footer__pill::after,
 .activity::after,
 .group::after {
@@ -388,7 +382,6 @@ html.has-pointer .project-detail__link::before,
 html.has-pointer .baseplate-cta::before,
 html.has-pointer .review-card::before,
 html.has-pointer .review-form::before,
-html.has-pointer .admin-review::before,
 html.has-pointer .footer__pill::before,
 html.has-pointer .activity::before,
 html.has-pointer .group::before {
@@ -417,7 +410,6 @@ html.has-pointer .project-detail__link::after,
 html.has-pointer .baseplate-cta::after,
 html.has-pointer .review-card::after,
 html.has-pointer .review-form::after,
-html.has-pointer .admin-review::after,
 html.has-pointer .footer__pill::after,
 html.has-pointer .activity::after,
 html.has-pointer .group::after {
@@ -458,7 +450,6 @@ html.lg-refract .activity {
   .baseplate-cta,
   .review-card,
   .review-form,
-  .admin-review,
   .footer__pill,
   .activity,
   .group {
@@ -477,7 +468,6 @@ html.lg-refract .activity {
   .baseplate-cta::before,
   .review-card::before,
   .review-form::before,
-  .admin-review::before,
   .footer__pill::before,
   .activity::before,
   .pill::after,
@@ -489,7 +479,6 @@ html.lg-refract .activity {
   .baseplate-cta::after,
   .review-card::after,
   .review-form::after,
-  .admin-review::after,
   .footer__pill::after,
   .activity::after,
   .group::after {
@@ -1427,6 +1416,19 @@ button.row {
   height: 28px;
 }
 
+.gallery__badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 13px;
+}
+
 .gallery__caption {
   padding: 0 4px;
   font-size: 14px;
@@ -1493,6 +1495,34 @@ html.has-lightbox {
   aspect-ratio: 16 / 9;
   border: 0;
   background: #000;
+}
+
+.lightbox__loading {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, calc((100dvh - 160px) * 4 / 3));
+  aspect-ratio: 4 / 3;
+}
+
+.lightbox__loading img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+}
+
+.lightbox__loading p {
+  position: absolute;
+  bottom: 16px;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 18px;
+  background: rgba(12, 12, 14, 0.85);
+  font-size: 14px;
+  text-align: center;
 }
 
 .lightbox__footer {
@@ -1581,180 +1611,6 @@ html.has-lightbox {
   .lightbox__button--next {
     right: 24px;
   }
-}
-
-/* --- Admin: portfolio groups --- */
-
-.admin-commissions {
-  max-width: 320px;
-  margin: 14px 0 20px;
-}
-
-/* Keeps controls clickable above the glass highlight layers. */
-.group-admin-row > *,
-.item-editor {
-  position: relative;
-  z-index: 1;
-}
-
-.admin-review.group-admin-row {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 12px;
-}
-
-.group-admin-row__thumb {
-  width: 56px;
-  height: 42px;
-  border-radius: 10px;
-  overflow: hidden;
-  background: rgba(24, 24, 27, 0.1);
-}
-
-.group-admin-row__thumb img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.group-admin-row .admin-review__actions {
-  flex-basis: 100%;
-  flex-wrap: wrap;
-  margin-top: 0;
-}
-
-.item-button {
-  min-width: 36px;
-  min-height: 34px;
-  padding: 6px 12px;
-  border: 1px solid rgba(24, 24, 27, 0.25);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.6);
-  color: #18181b;
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.item-button:hover:not(:disabled) {
-  background: #fff;
-}
-
-.item-button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.item-button[aria-pressed="true"] {
-  background: #18181b;
-  color: #fff;
-}
-
-.item-editor {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.item-editor legend {
-  padding: 0 0 8px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.item-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.item-list:empty {
-  display: none;
-}
-
-.item-row {
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  gap: 8px 12px;
-}
-
-.item-row img {
-  grid-row: span 2;
-  width: 84px;
-  height: 78px;
-  object-fit: cover;
-  border-radius: 12px;
-  background: rgba(24, 24, 27, 0.1);
-}
-
-.item-row input {
-  min-width: 0;
-  padding: 8px 12px;
-  border: 1px solid var(--glass-border);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.7);
-  color: #18181b;
-  font: 14px var(--font-body);
-}
-
-.item-row__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.item-drop {
-  position: relative;
-  display: block;
-  padding: 24px 16px;
-  border: 1.5px dashed rgba(24, 24, 27, 0.4);
-  border-radius: 16px;
-  text-align: center;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.item-drop.is-over,
-.item-drop:hover {
-  background: rgba(255, 255, 255, 0.4);
-}
-
-.item-drop:focus-within {
-  outline: 2px solid var(--fg-muted);
-  outline-offset: 2px;
-}
-
-.item-drop input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.item-youtube {
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
-}
-
-.item-youtube .review-form__submit {
-  align-self: flex-end;
-}
-
-.item-youtube .review-form__field {
-  flex: 1;
-  min-width: 0;
 }
 
 /* --- Baseplate page --- */
@@ -1911,11 +1767,6 @@ a.review-card--feed:focus-visible {
   display: none;
 }
 
-.admin-unlock {
-  margin-top: 32px;
-  max-width: 320px;
-}
-
 .review-form__field {
   display: flex;
   flex-direction: column;
@@ -1991,182 +1842,6 @@ a.review-card--feed:focus-visible {
 
 .review-form__status--error {
   color: var(--status-dnd);
-}
-
-/* --- Admin --- */
-
-.admin-root[hidden] {
-  display: none;
-}
-
-.admin-root {
-  width: 100%;
-  margin-top: 32px;
-}
-
-.admin-review {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px 16px;
-  border-radius: var(--radius-lg);
-  margin-bottom: 12px;
-}
-
-.admin-review__project {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--fg-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.admin-review__actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 4px;
-}
-
-.admin-review__approve,
-.admin-review__reject {
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: none;
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 13px;
-  cursor: pointer;
-  color: #fff;
-  transition: transform 200ms ease, opacity 200ms ease;
-}
-
-.admin-review__approve {
-  background: var(--status-online);
-}
-
-.admin-review__reject {
-  background: var(--status-dnd);
-}
-
-.admin-review__approve:hover,
-.admin-review__reject:hover {
-  opacity: 0.85;
-}
-
-.admin-review__approve:active,
-.admin-review__reject:active {
-  transform: scale(0.96);
-}
-
-.admin-review__badge {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--status-online);
-}
-
-.admin-title--shake {
-  animation: admin-title-shake 400ms ease;
-}
-
-@keyframes admin-title-shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(-6px) rotate(-1deg);
-  }
-  40% {
-    transform: translateX(6px) rotate(1deg);
-  }
-  60% {
-    transform: translateX(-4px) rotate(-0.5deg);
-  }
-  80% {
-    transform: translateX(4px) rotate(0.5deg);
-  }
-}
-
-.admin-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  width: 100%;
-  margin-top: 32px;
-  margin-bottom: 24px;
-}
-
-.admin-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 12px 16px;
-  border-radius: var(--radius-lg);
-  background: var(--glass-fill);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
-}
-
-.admin-stat__value {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 20px;
-}
-
-.admin-stat__label {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--fg-muted);
-}
-
-.admin-vibe {
-  width: 100%;
-  margin: 4px 0 0;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.admin-export-btn {
-  margin-top: 20px;
-  background: transparent;
-  color: var(--fg);
-  border: 1px solid var(--glass-border);
-}
-
-.admin-portfolio {
-  width: 100%;
-  margin-top: 40px;
-}
-
-.portfolio-admin-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.confetti-piece {
-  position: fixed;
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  pointer-events: none;
-  z-index: 1000;
-  animation: confetti-burst 900ms ease-out forwards;
-}
-
-@keyframes confetti-burst {
-  0% {
-    transform: translate(0, 0) rotate(0deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(var(--dx), var(--dy)) rotate(var(--rot));
-    opacity: 0;
-  }
 }
 
 /* --- Media (home panel + /media/<id> detail page) --- */
@@ -2774,146 +2449,6 @@ body.media-is-open .media-panel {
 .media-credit a {
   text-decoration: underline;
   text-underline-offset: 2px;
-}
-
-/* --- Media admin --- */
-
-.admin-media {
-  width: 100%;
-  margin-top: 40px;
-}
-
-.media-search-row {
-  display: flex;
-  gap: 8px;
-  align-items: flex-end;
-}
-
-.media-search-row[hidden],
-.media-results[hidden],
-.media-picked[hidden] {
-  display: none;
-}
-
-.media-search-row .review-form__field:nth-child(2) {
-  flex: 1;
-  min-width: 0;
-}
-
-.media-search-row .review-form__submit {
-  align-self: flex-end;
-}
-
-.media-results {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 360px;
-  overflow-y: auto;
-}
-
-.media-result {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 6px;
-  border-radius: 14px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.media-result:hover,
-.media-result:focus-visible {
-  border-color: var(--glass-border);
-  background: var(--glass-fill-hover);
-}
-
-.media-result .media-cover,
-.media-admin-row .media-cover,
-.media-picked .media-cover {
-  border-radius: 6px;
-  box-shadow: none;
-}
-
-.media-result .media-cover__letter,
-.media-admin-row .media-cover__letter {
-  font-size: 14px;
-}
-
-.media-result__title {
-  display: block;
-  font-weight: 600;
-  font-size: 14px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.media-result__sub {
-  display: block;
-  font-size: 12px;
-  color: var(--fg-muted);
-  opacity: 0.75;
-}
-
-.media-picked {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: 14px;
-  align-items: center;
-}
-
-.media-options {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 16px;
-}
-
-.media-options .review-form__field {
-  flex: 0 0 auto;
-}
-
-.media-check {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding-bottom: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.media-admin-row {
-  flex-direction: row;
-  align-items: center;
-  gap: 12px;
-}
-
-.media-admin-row > * {
-  position: relative;
-  z-index: 1;
-}
-
-.media-admin-row .media-cover {
-  flex: 0 0 40px;
-}
-
-.media-admin-row__text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1;
-}
-
-.media-admin-row .admin-review__actions {
-  margin-top: 0;
 }
 
 /* --- Entrance animation --- */

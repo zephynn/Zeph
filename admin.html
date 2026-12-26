@@ -5,7 +5,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Review admin — zephyn</title>
+    <title>Admin — zephyn</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -14,163 +14,228 @@
     />
   </head>
   <body>
-    <div class="page">
-      <div class="blobs" aria-hidden="true">
-        <div class="blob blob--a"></div>
-        <div class="blob blob--b"></div>
-        <div class="blob blob--c"></div>
-      </div>
+    <form id="login" class="login" hidden>
+      <h1>zephyn admin</h1>
+      <label class="field">
+        <span>Password</span>
+        <input type="password" name="password" autocomplete="current-password" required />
+      </label>
+      <button type="submit" class="btn">Log in</button>
+      <p id="login-status" class="muted" role="status"></p>
+    </form>
 
-      <main class="content">
-        <header class="page-header">
-          <h1 class="page-title" id="admin-title">Review admin</h1>
-        </header>
+    <div id="app" hidden>
+      <header class="topbar">
+        <h1 id="admin-title">zephyn admin</h1>
+        <nav class="tabs" aria-label="Admin sections">
+          <a id="tab-portfolio" href="#portfolio">Portfolio</a>
+          <a id="tab-reviews" href="#reviews">Reviews <span id="reviews-badge" class="badge" hidden></span></a>
+          <a id="tab-media" href="#media">Media</a>
+        </nav>
+        <div class="topbar__end">
+          <a href="/portfolio" target="_blank" rel="noopener">View site</a>
+          <button type="button" id="log-out">Log out</button>
+        </div>
+      </header>
 
-        <form id="unlock-form" class="review-form admin-unlock">
-          <label class="review-form__field">
-            <span>Admin password</span>
-            <input type="password" name="password" autocomplete="current-password" required />
-          </label>
-          <button type="submit" class="review-form__submit">Unlock</button>
-          <p class="review-form__status" id="unlock-status" role="status"></p>
-        </form>
+      <main>
+        <section id="panel-portfolio" aria-labelledby="tab-portfolio">
+          <div id="portfolio-grid-view">
+            <div class="panel-head">
+              <h2>Groups</h2>
+              <fieldset class="segmented">
+                <legend>Commissions</legend>
+                <label><input type="radio" name="commissions" value="open" /><span>Open</span></label>
+                <label><input type="radio" name="commissions" value="closed" /><span>Closed</span></label>
+              </fieldset>
+              <a class="btn" href="#portfolio/+">New group</a>
+            </div>
+            <div id="group-grid" class="group-grid"></div>
+          </div>
 
-        <div id="admin-root" class="admin-root" hidden>
-          <div id="admin-stats" class="admin-stats"></div>
+          <div id="group-editor" hidden>
+            <form id="group-form">
+              <div class="panel-head">
+                <a class="back" href="#portfolio">← All groups</a>
+                <h2 id="group-heading"></h2>
+              </div>
 
-          <section id="admin-reviews-section"></section>
+              <div class="editor">
+                <div class="editor__items">
+                  <div class="editor__title">
+                    <h3>Work</h3>
+                    <span id="item-count" class="muted"></span>
+                  </div>
+                  <ol id="item-grid" class="item-grid"></ol>
+                  <label id="item-drop" class="drop">
+                    <input type="file" id="item-files" accept="image/*,.glb" multiple />
+                    <strong>Add images or 3D models</strong>
+                    <span>Drop files here or click to choose. Models need to be .glb, up to 15 MB.</span>
+                  </label>
+                  <div class="add-video">
+                    <label class="field">
+                      <span>YouTube link</span>
+                      <input type="text" id="item-youtube" autocomplete="off" />
+                    </label>
+                    <button type="button" class="btn btn--quiet" id="item-youtube-add">Add video</button>
+                  </div>
+                </div>
 
-          <button type="button" id="export-csv" class="review-form__submit admin-export-btn">Export reviews as CSV</button>
+                <div class="editor__details">
+                  <h3>Details</h3>
+                  <label class="field">
+                    <span>Title</span>
+                    <input type="text" name="title" maxlength="80" placeholder="Weapon Models" required />
+                  </label>
+                  <label class="field">
+                    <span>Short description</span>
+                    <input type="text" name="description" maxlength="200" />
+                    <small>Shown on the card.</small>
+                  </label>
+                  <label class="field">
+                    <span>Full description</span>
+                    <textarea name="detail" rows="5" maxlength="4000"></textarea>
+                    <small>Shown on the group's page. Leave a blank line to start a new paragraph.</small>
+                  </label>
+                  <label class="field">
+                    <span>Link (optional)</span>
+                    <input type="text" name="url" maxlength="500" />
+                    <small>For example, the Roblox game.</small>
+                  </label>
+                  <label class="field">
+                    <span>Web address</span>
+                    <span class="prefixed">
+                      <span>/project/</span>
+                      <input type="text" name="slug" pattern="[a-z0-9\-]+" title="Lowercase letters, numbers and dashes" maxlength="80" placeholder="weapon-models" required />
+                    </span>
+                    <small>Can't be changed after the first save.</small>
+                  </label>
+                  <fieldset class="segmented segmented--block">
+                    <legend>Who can see it</legend>
+                    <label><input type="radio" name="visibility" value="live" checked /><span>Everyone</span></label>
+                    <label><input type="radio" name="visibility" value="draft" /><span>Only me (draft)</span></label>
+                  </fieldset>
+                  <div id="group-tools" class="tools" hidden>
+                    <button type="button" class="btn btn--quiet" id="group-review-link">Copy review link</button>
+                    <button type="button" class="btn btn--danger" id="group-delete">Delete group</button>
+                  </div>
+                </div>
+              </div>
 
-          <section class="admin-portfolio">
-            <h2 class="reviews-heading">Portfolio</h2>
+              <div class="savebar">
+                <p id="group-status" role="status"></p>
+                <a id="group-view" target="_blank" rel="noopener" hidden>View page</a>
+                <button type="submit" class="btn" id="group-save">Save</button>
+              </div>
+            </form>
+          </div>
+        </section>
 
-            <label class="review-form__field admin-commissions">
-              <span>Commission status (the badge on your portfolio)</span>
-              <select id="commissions-select">
-                <option value="" disabled>Not shown yet</option>
-                <option value="open">Open</option>
-                <option value="closed">Closed</option>
+        <section id="panel-reviews" aria-labelledby="tab-reviews" hidden>
+          <div class="panel-head">
+            <h2>Reviews</h2>
+            <button type="button" id="export-csv" class="btn btn--quiet">Export as CSV</button>
+          </div>
+          <p id="reviews-summary" class="muted"></p>
+          <h3>Waiting for you</h3>
+          <div id="reviews-pending" class="review-list"></div>
+          <h3>On your site</h3>
+          <div id="reviews-approved" class="review-list"></div>
+        </section>
+
+        <section id="panel-media" aria-labelledby="tab-media" hidden>
+          <div class="panel-head">
+            <h2>Media shelf</h2>
+          </div>
+          <form id="media-search" class="media-search">
+            <label class="field">
+              <span>Type</span>
+              <select name="type">
+                <option value="song">Song</option>
+                <option value="game">Game</option>
+                <option value="movie">Film</option>
+                <option value="show">Show</option>
+                <option value="anime">Anime</option>
+                <option value="manga">Manga</option>
               </select>
             </label>
-
-            <div id="portfolio-admin-list" class="portfolio-admin-list"></div>
-            <p class="review-form__status" id="portfolio-list-status" role="status"></p>
-
-            <form id="portfolio-form" class="review-form">
-              <p class="review-form__status" id="portfolio-form-mode">Add a new group</p>
-
-              <label class="review-form__field">
-                <span>Title</span>
-                <input type="text" name="title" maxlength="80" placeholder="Weapon Models" required />
-              </label>
-
-              <label class="review-form__field">
-                <span>Web address (lowercase, can't be changed after saving)</span>
-                <input type="text" name="slug" pattern="[a-z0-9\-]+" maxlength="80" placeholder="weapon-models" required />
-              </label>
-
-              <label class="review-form__field">
-                <span>Short description (shown on the card)</span>
-                <input type="text" name="description" maxlength="200" />
-              </label>
-
-              <label class="review-form__field">
-                <span>Full description (shown on the group's page; blank line = new paragraph)</span>
-                <textarea name="detail" rows="4" maxlength="4000"></textarea>
-              </label>
-
-              <label class="review-form__field">
-                <span>External link (optional, e.g. the Roblox game)</span>
-                <input type="text" name="url" maxlength="500" />
-              </label>
-
-              <fieldset class="item-editor">
-                <legend>Images and videos</legend>
-                <ol class="item-list" id="item-list"></ol>
-                <label class="item-drop" id="item-drop">
-                  <input type="file" id="item-files" accept="image/*" multiple />
-                  <span><strong>Choose images</strong> or drop them here</span>
-                </label>
-                <div class="item-youtube">
-                  <label class="review-form__field">
-                    <span>YouTube link</span>
-                    <input type="text" id="item-youtube" autocomplete="off" />
-                  </label>
-                  <button type="button" class="review-form__submit" id="item-youtube-add">Add video</button>
-                </div>
-              </fieldset>
-
-              <label class="media-check"><input type="checkbox" name="draft" /> Draft (hidden from visitors)</label>
-
-              <div class="admin-review__actions">
-                <button type="submit" class="review-form__submit" id="portfolio-form-submit">Save group</button>
-                <button type="button" class="admin-review__reject" id="portfolio-form-cancel" hidden>Cancel edit</button>
-              </div>
-              <p class="review-form__status" id="portfolio-form-status" role="status"></p>
-            </form>
-          </section>
-
-          <section class="admin-media">
-            <h2 class="reviews-heading">Media</h2>
-            <p class="reviews-empty">Shown from the Media button on the <a href="/#media" target="_blank" rel="noopener">home page</a>.</p>
-            <div id="media-admin-list" class="portfolio-admin-list" style="margin-top: 16px"></div>
-
-            <form id="media-form" class="review-form">
-              <p class="review-form__status" id="media-form-mode">Add something</p>
-
-              <div class="media-search-row" id="media-search-row">
-                <label class="review-form__field">
-                  <span>Type</span>
-                  <select name="type">
-                    <option value="song">Song</option>
-                    <option value="game">Game</option>
-                    <option value="movie">Film</option>
-                    <option value="show">Show</option>
-                    <option value="anime">Anime</option>
-                    <option value="manga">Manga</option>
-                  </select>
-                </label>
-                <label class="review-form__field">
-                  <span>Search</span>
-                  <input type="search" name="query" maxlength="100" autocomplete="off" />
-                </label>
-                <button type="button" class="review-form__submit" id="media-search-btn">Search</button>
-              </div>
-
-              <div id="media-results" class="media-results" aria-label="Search results" hidden></div>
-              <div id="media-picked" class="media-picked" hidden></div>
-
-              <div class="media-options">
-                <label class="review-form__field">
-                  <span>Rating</span>
-                  <select name="rating">
-                    <option value="0">No rating</option>
-                    <option value="5">★★★★★</option>
-                    <option value="4">★★★★</option>
-                    <option value="3">★★★</option>
-                    <option value="2">★★</option>
-                    <option value="1">★</option>
-                  </select>
-                </label>
-                <label class="media-check"><input type="checkbox" name="favourite" /> Favourite</label>
-              </div>
-
-              <label class="review-form__field">
-                <span>Your note (optional, shown on its page; blank line = new paragraph)</span>
-                <textarea name="note" rows="4" maxlength="1500"></textarea>
-              </label>
-
-              <div class="admin-review__actions">
-                <button type="submit" class="review-form__submit">Save</button>
-                <button type="button" class="admin-review__reject" id="media-form-cancel" hidden>Cancel edit</button>
-              </div>
-              <p class="review-form__status" id="media-form-status" role="status"></p>
-            </form>
-          </section>
-        </div>
+            <label class="field">
+              <span>Find something to add</span>
+              <input type="search" name="query" maxlength="100" autocomplete="off" />
+            </label>
+            <button type="submit" class="btn">Search</button>
+          </form>
+          <div id="media-results-box" class="media-results" hidden>
+            <div class="editor__title">
+              <h3>Results</h3>
+              <button type="button" class="text-btn" id="media-results-close">Close results</button>
+            </div>
+            <div id="media-results" class="media-grid"></div>
+          </div>
+          <div class="editor__title">
+            <h3>On your shelf</h3>
+            <span id="media-count" class="muted"></span>
+            <select id="media-filter" aria-label="Show only">
+              <option value="">Everything</option>
+              <option value="song">Songs</option>
+              <option value="game">Games</option>
+              <option value="movie">Films</option>
+              <option value="show">Shows</option>
+              <option value="anime">Anime</option>
+              <option value="manga">Manga</option>
+            </select>
+          </div>
+          <div id="media-shelf" class="media-grid"></div>
+        </section>
       </main>
     </div>
+
+    <dialog id="pose-dialog" class="dialog dialog--wide" aria-labelledby="pose-title">
+      <form method="dialog">
+        <h2 id="pose-title"></h2>
+        <p class="muted">Turn the model to the angle you want. This is the thumbnail, and where visitors start.</p>
+        <div id="pose-stage" class="pose-stage"></div>
+        <div class="dialog__actions">
+          <button type="submit" class="btn btn--quiet">Cancel</button>
+          <button type="button" class="btn" id="pose-use">Use this angle</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="media-dialog" class="dialog" aria-labelledby="media-dialog-title">
+      <form id="media-form">
+        <div class="media-dialog__head">
+          <div id="media-dialog-cover"></div>
+          <div>
+            <h2 id="media-dialog-title"></h2>
+            <p id="media-dialog-sub" class="muted"></p>
+          </div>
+        </div>
+        <label class="field">
+          <span>Rating</span>
+          <select name="rating">
+            <option value="0">No rating</option>
+            <option value="5">★★★★★</option>
+            <option value="4">★★★★</option>
+            <option value="3">★★★</option>
+            <option value="2">★★</option>
+            <option value="1">★</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" name="favourite" /> Favourite</label>
+        <label class="field">
+          <span>Your note (optional)</span>
+          <textarea name="note" rows="4" maxlength="1500"></textarea>
+        </label>
+        <div class="dialog__actions">
+          <button type="button" class="btn btn--danger" id="media-delete">Remove</button>
+          <button type="button" class="btn btn--quiet" onclick="this.closest('dialog').close()">Cancel</button>
+          <button type="submit" class="btn" id="media-save">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" popover="manual" role="status"></div>
 
     <script type="module" src="/src/admin.ts"></script>
   </body>
